@@ -1,0 +1,4 @@
+# Versions used for the independent final-analysis run (Python 3.13.5).
+numpy==2.3.5
+scipy==1.17.0
+matplotlib==3.10.8
