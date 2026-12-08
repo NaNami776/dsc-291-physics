@@ -1,0 +1,9 @@
+# Additional packages for the original midterm notebook.
+# The original training environment was not captured or rerun.
+-r requirements.txt
+scikit-learn
+lightgbm
+torch
+tqdm
+jupyter
+ipykernel
