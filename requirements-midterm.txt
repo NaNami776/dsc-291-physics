@@ -1,5 +1,6 @@
 # Additional packages for the original midterm notebook.
-# The original training environment was not captured or rerun.
+# The original training environment was not recorded. The notebook was re-run end to end with
+# Python 3.9.19, torch 2.2.2 (Apple MPS), lightgbm 4.6.0, scikit-learn 1.6.1 (see README).
 -r requirements.txt
 scikit-learn
 lightgbm

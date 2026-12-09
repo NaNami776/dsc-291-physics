@@ -1,5 +1,5 @@
 """Independent reproduction of the report's fixed-calibration pass+N fit.
-Not the original team analysis or a replacement for Steps 1–8.
+Cross-check only; the main analysis is step6_fit.py / sync_inference.py.
 """
 import argparse
 import numpy as np

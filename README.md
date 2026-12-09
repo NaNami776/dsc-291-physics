@@ -1,66 +1,95 @@
 # DSC 291: Statistical Analysis in Physics — Team Dark Matter
 
-UC San Diego, Fall 2026. Search for a planted neutrinoless double-beta decay signal near 2039 keV using Majorana Demonstrator waveform predictions.
+UC San Diego, Fall 2026. Search for a planted neutrinoless double-beta decay (NLDBD) signal at 2039 keV using our midterm predictions for Majorana Demonstrator waveforms.
 
-## Files
+**Main results** (pre-cut event counts, primary `pass+N` model):
 
-- `DSC291_Midterm_Project_completed.ipynb`: executed original midterm notebook, including waveform preprocessing, classification, energy reconstruction, saved evaluation outputs and predictions.
-- `final_analysis.py`: independent reconstruction of the eight final-project analysis steps, with calibration, likelihood fits, posterior integration, MCMC, parametric injection tests, sensitivity and robustness checks.
-- `verify_primary_fit.py`: shorter independent check of the primary fixed-calibration fit.
-- `requirements.txt`: pinned dependencies used in the independent final-analysis run.
-- `requirements-midterm.txt`: additional packages required for the midterm notebook; original training environment was not captured.
+| Quantity | Value |
+|---|---|
+| Fitted NLDBD yield (MAP) | 2.02 (68% credible interval [1.16, 5.87]) |
+| 90% Bayesian credible upper limit | 6.85 |
+| Experimental sensitivity (median background-only 90% UL) | 4.35, 68% band [3.07, 6.03] |
+| θ_A, θ_B, θ_C | 1301 ± 49, 817 ± 91, 912 ± 96 |
+| Score cut / TPR (1592 keV DEP) / FPR (2103 keV SEP) | 0.875 / 91.4% ± 4.3% / 0.61% (the fit uses ε_S = 0.9173) |
 
-The reconstructed final-analysis code is not the original set of scripts used for the presentation and report.
+## Repository layout
+
+| File | Purpose | Report section |
+|---|---|---|
+| `DSC291_Midterm_Project_completed.ipynb` | Executed midterm notebook: waveform preprocessing, classifier (row 0) and energy regressor (row 1) that produce `final_project_predictions.npy` | §2 |
+| `steps1to5_and_checks.py` | Steps 1–5: spectra, calibration-peak fits, threshold scan, TPR/FPR with bootstrap errors and side-band cross-check, signal response at 2039 keV, templates (Figs. 1–3); checks: cut-0.80 acceptances, Asimov limit, signal-shape / efficiency / prior variants (Table 4, right column) | §4, §7 |
+| `step6_fit.py` | Step 6: `pass`, `pass+N` and `pass+fail` likelihoods, MAP, Metropolis MCMC, Laplace-grid marginal posterior, profile-likelihood cross-check, goodness of fit, injection–recovery toys | §5 |
+| `sync_inference.py` | Steps 7–8: observed 90% UL, sensitivity from 300 background-only toys, binning / pseudocount / cut robustness variants, Fig. 6 | §6, §7 |
+| `make_slide_figures.py` | Primary-fit and validation figures (report Figs. 4–5) | §5 |
+| `classifier_energy_check.py` | Energy dependence of the score cut on the labelled midterm test set, and comparison of a re-run of the midterm notebook with the team prediction file | §2, §7 |
+| `results/steps1to5/` | Output of `steps1to5_and_checks.py` (`steps1to5.json`, Figs. 1–3) | §4, §7 |
+| `results/energy_check/` | Output of `classifier_energy_check.py` (`energy_check.json`, acceptance-versus-energy figure) | §7 |
+| `results/step6/` | Saved outputs of the Step 6–8 runs used in the report (`results.json`, `summary.md`, `inference_sync.json`, figures) | §5–7 |
+| `independent_check/` | Separate, from-scratch re-implementation of the primary fit (`verify_primary_fit.py`) and of Steps 1–8 (`final_analysis.py`) used as a cross-check | — |
 
 ## Data
 
-Obtain the original course files through the authorized course distribution. Course arrays are not redistributed in this public repository. Keep the following in the repository working directory:
+The course arrays are not redistributed here. Obtain them through the course and place them in the repository directory:
 
-- `final_project_predictions.npy`: group midterm output, shape (2, 35000); row 0 is the classification score and row 1 is reconstructed energy in keV. Preserve the original event order.
-- `final_cohort_indices.npz`: course-provided A, B, C and Target arrays.
+- `final_project_predictions.npy` — shape (2, 35000), float32, original waveform order. Row 0 is the classification score and row 1 the reconstructed energy in keV; both come from the best midterm submission in `DSC291_Midterm_Project_completed.ipynb`.
+- `final_cohort_indices.npz` — course-provided zero-based `A`, `B`, `C` and `Target` index arrays.
 
-To regenerate the predictions, the midterm notebook additionally requires `train_waveform_small.npy`, `train_energy.npy`, `train_label.npy`, `test_waveform_small.npy`, `test_energy.npy`, `test_label.npy`, and `final_project_waveform.npy`. The saved original notebook results were checked, but model training was not rerun.
+Regenerating the predictions from raw waveforms additionally needs `train_waveform_small.npy`, `train_energy.npy`, `train_label.npy`, `test_waveform_small.npy`, `test_energy.npy`, `test_label.npy` and `final_project_waveform.npy` (see `requirements-midterm.txt`).
 
-## Run
-
-Python 3.13.5 was used for the independent final-analysis run.
+## Reproducing the report
 
 ```bash
 python -m pip install -r requirements.txt
-python verify_primary_fit.py --predictions final_project_predictions.npy --indices final_cohort_indices.npz
-python final_analysis.py --predictions final_project_predictions.npy --indices final_cohort_indices.npz --out reproduction_results
+python steps1to5_and_checks.py --pred final_project_predictions.npy --idx final_cohort_indices.npz --out results/steps1to5
+python step6_fit.py          --pred final_project_predictions.npy --idx final_cohort_indices.npz --out results/step6
+python sync_inference.py     --pred final_project_predictions.npy --idx final_cohort_indices.npz --out results/step6
+python make_slide_figures.py --pred final_project_predictions.npy --idx final_cohort_indices.npz \
+                             --results results/step6/results.json --out results/step6
 ```
 
-The full run defaults to 300 background-only toys, 150 parametric injection toys per signal setting, and 150,000 MCMC steps. It writes results.json and five plots to the output directory. Random seeds are 291 for background-only toys and MCMC, and 292 for injection toys.
+The two classifier checks in §7 (energy dependence of the cut, retrained CNN) also need per-event test-set outputs and an independent re-run of the midterm notebook:
 
-For the midterm notebook, install the additional dependencies with `python -m pip install -r requirements-midterm.txt` and run the notebook with the authorized input data. The original notebook records Python 3.13.9; its exact training package versions are unknown.
+1. Run `DSC291_Midterm_Project_completed.ipynb` from the folder with the midterm arrays, adding one line at the end:
+   `np.savez("test_outputs.npz", score=test_score_pred, label=np.load(test_label), true_energy=np.load(test_energy), energy_pred=test_energy_pred)`.
+   The notebook also writes its own `final_project_predictions.npy`; rename it (e.g. `rerun_predictions.npy`) so it does not replace the team file. On macOS, import `lightgbm` before `torch`, otherwise the two OpenMP runtimes crash the tree fit.
+2. Then:
 
-## Results and reproduction
+```bash
+python classifier_energy_check.py --test test_outputs.npz --out results/energy_check \
+       --pred final_project_predictions.npy --rerun-pred rerun_predictions.npy --idx final_cohort_indices.npz
+python steps1to5_and_checks.py --pred final_project_predictions.npy --idx final_cohort_indices.npz --out results/steps1to5 \
+       --energy-check results/energy_check/energy_check.json --alt-pred rerun_predictions.npy
+```
 
-| Quantity | Original report | Independent run |
-|---|---:|---:|
-| Midterm ROC AUC (saved output) | 0.9714 | Not retrained |
-| Midterm energy RMSE (saved output, keV) | 3.313 | Not retrained |
-| Score cut | 0.875 | 0.875 |
-| DEP efficiency from independent re-fit | 91.4% | 91.44% |
-| Fixed signal efficiency used in primary model | 91.73% | 91.73% |
-| SEP acceptance | 0.61% | 0.608% |
-| A pre-cut MAP | 1301 | 1301.06 |
-| B pre-cut MAP | 817 | 817.14 |
-| C pre-cut MAP | 912 | 911.62 |
-| Signal pre-cut MAP | 2.02 | 2.024 |
-| 90% credible upper limit (grid) | 6.85 | 6.849 |
-| Median background-only sensitivity | 4.35 | 4.290 |
-| Sensitivity central 68% band | [3.07, 6.03] | [3.06, 5.92] |
-| Asimov limit | 4.29 | 4.294 |
-| MCMC 90% upper limit | 6.86 | 6.826 |
-| Poisson deviance | 605 | 605.36 |
+The re-run reproduces the energies exactly and the test ROC AUC (0.9715 vs 0.9714); the CNN training is not bit-reproducible, so 98.9% of the 35,000 events fall on the same side of the 0.875 cut (pass counts A/B/C/Target 6662/727/1048/968 instead of 6711/741/1051/972). The report uses the team file.
 
-The primary model uses the report's fixed inputs: threshold 0.875, signal acceptance 0.9173, centroid 2039.05 keV, width 2.91 keV, 5 keV bins, pseudocount 0.05 and Gaussian A/B calibration constraints. It includes the rejected-event count. The independent peak fit is not the source of the fixed primary acceptance. No discovery is claimed.
+**Sanity check:** the first line printed by `step6_fit.py` must show pass counts A/B/C = 6711 / 741 / 1051 and Target pass/fail = 972 / 2054. Other counts mean a different prediction file.
 
-### Limitations
+Defaults match the report: cut 0.875, 5 keV bins over 0–3250 keV, pseudocount 0.05, signal μ = 2039.05 keV, σ = 2.91 keV, ε_S = 0.9173, priors θ_A ~ N(1350, 100²), θ_B ~ N(770, 270²), flat non-negative θ_C and θ_NLDBD. Random seed 291. `step6_fit.py` and `sync_inference.py` each take a few minutes on a laptop (parallel toys via `--workers`).
 
-The original final-analysis scripts were unavailable. The independent run reproduces the core fit and limit, but random simulation results differ. Original peak-bootstrap errors, split-template injection experiments and template-resampling goodness-of-fit p-value were not reproduced. The independent parametric injection experiment draws Poisson counts at a specified signal mean, not an exact fixed injected count; its coverage and biases should not be substituted for the original toy results without qualification. The report's original simulation claims require original code or saved evidence, or revision to match the independently verified analysis. The reported significance uses an asymptotic approximation. MCMC chain length and acceptance do not establish convergence. The full midterm-to-final workflow has not been rerun from raw waveforms.
+### Where each reported number comes from
+
+| Report quantity | Output |
+|---|---|
+| Calibration-peak fits (Table 1), threshold scan, TPR / FPR and their errors, side-band values, signal μ and σ | `results/steps1to5/steps1to5.json` |
+| Acceptances (Table 2), cut-0.80 acceptances, Asimov limit 4.29 | `steps1to5.json → acceptance, acceptance_cut080, asimov_ul90` |
+| Fitted yields, MCMC s.d., 68% interval, UL90 for all three likelihoods (Table 3) | `results/step6/summary.md`, `results.json → fits` |
+| Expected counts after cut / rejected / in 2030–2045 keV | `results.json → diagnostics` |
+| Deviance, GOF p-values, rejected-count pull, prior pulls | `summary.md` (Consistency and goodness of fit) |
+| Injection–recovery bias, RMSE, coverage | `summary.md` (Injection–recovery) |
+| Sensitivity 4.35 [3.07, 6.03], fraction of toys below observed UL | `inference_sync.json → models.pass+N.sensitivity` |
+| Robustness: bins, pseudocount, cut 0.80 / 0.90 | `inference_sync.json → models.pass+N.robustness` |
+| Robustness: σ, μ, ε_S, prior on B, ε_S × 0.910 energy trend | `steps1to5.json → syst` |
+| Retrained-CNN row of Table 4 (ε_S 91.1%, MAP 2.10, UL90 6.95) | `steps1to5.json → alt_pred.eps_refit` |
+| Acceptance versus energy on the labelled test set (slope −0.93 ± 0.24 per MeV, ratio 0.910 ± 0.023, ±50 keV windows 53/59 and 29/33) | `results/energy_check/energy_check.json` |
+
+**Signal efficiency.** The re-fitted DEP acceptance at the 0.875 cut is 0.9144 (`steps1to5.json → tpr`). The fit uses the fixed value ε_S = 0.9173 from the presentation, as stated in the report; the difference is well inside the 4.3% bootstrap error and moves θ_NLDBD by 0.006 events (MAP 2.030 instead of 2.024).
+
+**Bootstrap errors** come from 300 resamples of the events in each ±22 keV peak window (seed 291) and vary in the second significant digit with the random draws.
+
+### Independent cross-check
+
+`independent_check/` re-implements the analysis from the report's description without reusing the code above. It reproduces the primary fit (θ = 1301.06 / 817.14 / 911.62 / 2.024, UL90 = 6.849, deviance 605.36). Its own toy-based numbers (e.g. sensitivity median 4.29) differ slightly from the main scripts because it uses different random draws and fewer toy variants; the reported values are those from the main scripts above.
 
 ## Contributors
 

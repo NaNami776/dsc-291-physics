@@ -1,4 +1,4 @@
-"""Independent reconstruction of report Steps 1–8, not the lost original code."""
+"""Independent re-implementation of report Steps 1–8, written separately from the main scripts as a cross-check."""
 import argparse, json
 from pathlib import Path
 import numpy as np
@@ -116,7 +116,7 @@ def main():
     for s in (0,1,2,3,5,8,12):
         truth=np.r_[null[:3],s]; rows=[summarize(M,r.poisson(M@truth)) for _ in range(a.injections)]; maps=np.array([v['map'][3] for v in rows]); inj[str(s)]=dict(mean_map=float(maps.mean()),bias=float(maps.mean()-s),rmse=float(np.sqrt(np.mean((maps-s)**2))),coverage=float(np.mean([v['ul90']>=s for v in rows])))
         print('Injection',s,inj[str(s)],flush=True)
-    result['injection_parametric']=inj; expected=M@x; result['poisson_deviance']=float(2*np.sum(xlogy(n,n/np.maximum(expected,1e-100))-n+expected)); result['limitations']=['Original final scripts unavailable.','Original peak bootstrap, split-template injection toys and template-resampling GOF not reproduced; independent parametric generator differs.','Midterm training not rerun; stored outputs retained.','Review differences against the report.']
+    result['injection_parametric']=inj; expected=M@x; result['poisson_deviance']=float(2*np.sum(xlogy(n,n/np.maximum(expected,1e-100))-n+expected)); result['limitations']=['Cross-check only: peak bootstrap, split-template injection toys and template-resampling GOF are done in the main scripts, not here.','Independent toy generator differs from step6_fit.py / sync_inference.py.','Midterm training not rerun; stored outputs retained.']
     (out/'results.json').write_text(json.dumps(result,indent=2)); centers=(edges[:-1]+edges[1:])/2
     fig,axs=plt.subplots(2,2,figsize=(10,7))
     for ax,k in zip(axs.flat,KEYS):

@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Course data are not redistributed
+*.npy
+*.npz
+.DS_Store
