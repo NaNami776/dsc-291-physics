@@ -1,0 +1,248 @@
+{
+  "inputs": {
+    "predictions": {
+      "file": "final_project_predictions.npy",
+      "sha256": "982dd1b150239b377a9eb7c079ece5b40811f66ccdd71b1c135aa7a27b76eff1"
+    },
+    "cohort_indices": {
+      "file": "final_cohort_indices.npz",
+      "sha256": "c1dea8986a87af9a5db591ebfdf6e60e9a9cde9770a70692e0fcefa58a5cc520"
+    }
+  },
+  "software": {
+    "python": "3.13.9",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3"
+  },
+  "sampler": {
+    "seed": 291,
+    "generator": "PCG64",
+    "seed_sequence": "[seed, zero-based config, zero-based chain]",
+    "config_order": [
+      "fixed",
+      "background_free",
+      "all_free"
+    ],
+    "chains": 4,
+    "warmup_per_chain": 2000,
+    "retained_per_chain": 24000,
+    "thinning": 1,
+    "threads": 1
+  },
+  "model": {
+    "threshold_inclusive": 0.875,
+    "bin_edges_keV": [
+      0,
+      3250
+    ],
+    "bin_width_keV": 5,
+    "n_bins": 650,
+    "likelihood": "Independent Poisson per Target pass bin and one Poisson for all rejected events",
+    "components": [
+      "A",
+      "B",
+      "C",
+      "S"
+    ],
+    "yield_units": "pre-cut events",
+    "yield_priors": "A,B nonnegative normals (1350,100), (770,270) [mean,sd]; C,S flat >=0",
+    "background_dirichlet_per_bin": 0.05,
+    "background_acceptance_beta": [
+      0.5,
+      0.5
+    ],
+    "fixed_background": "(h+alpha)/sum(h+alpha) for pass shapes; empirical pass fractions",
+    "fixed_signal_mu_sigma_eff": [
+      2039.05,
+      2.91,
+      0.9173
+    ],
+    "free_signal_priors": {
+      "family": "independent normals [mean, sd]; sigma>0, 0<eff<=1",
+      "mu_keV": [
+        2039.05,
+        0.33
+      ],
+      "sigma_keV": [
+        2.91,
+        0.31
+      ],
+      "eff": [
+        0.9144,
+        0.0432
+      ]
+    }
+  },
+  "data": {
+    "cal_pass_ABC": [
+      6711,
+      741,
+      1051
+    ],
+    "cal_fail_ABC": [
+      5289,
+      11259,
+      3949
+    ],
+    "target_pass": 972,
+    "target_fail": 2054,
+    "occupied_target_pass_bins": 311
+  },
+  "estimates": {
+    "signal": "Mode and equal-tail quantiles of pooled Gamma(1+allocated S, rate=1) mixture",
+    "mcse": "Batch means of conditional CDF at UL90, divided by marginal density at UL90",
+    "rhat": "Rank-normalized folded split R-hat (maximum of rank and folded versions)"
+  },
+  "fixed_joint_map_ABCS": [
+    1301.0552568985495,
+    817.1419522672147,
+    911.6182818739269,
+    2.0240724563160866
+  ],
+  "results": {
+    "fixed": {
+      "marginal_mode": 2.01192344078009,
+      "median": 3.056636145124109,
+      "equal_tail_68": [
+        1.1566375643789084,
+        5.85792731003726
+      ],
+      "ul90": 6.831080941488543,
+      "ul90_mcse": 0.012858595494309252,
+      "batch_length": 1200,
+      "total_batches": 80,
+      "chain_ul90": [
+        6.880888038761472,
+        6.813554697665767,
+        6.800265490816227,
+        6.82870296328093
+      ],
+      "signal_rhat": 1.0001354527914978,
+      "rhat": {
+        "theta_A": 1.0001169646807826,
+        "theta_B": 1.0006307610380776,
+        "theta_C": 1.0007492827714095,
+        "theta_S": 1.0001354527914978
+      },
+      "max_monitored_rhat": 1.0007492827714095,
+      "posterior_means": {
+        "theta_A": 1302.900085680727,
+        "theta_B": 814.476151265368,
+        "theta_C": 914.6128535606186,
+        "theta_S": 3.512680012725863
+      },
+      "raw_signal_ul90": 6.850061017741983,
+      "elapsed_seconds": 56.946669375000056
+    },
+    "background_free": {
+      "marginal_mode": 2.1503290753067357,
+      "median": 3.185780643749691,
+      "equal_tail_68": [
+        1.2289222140722094,
+        6.039048959079272
+      ],
+      "ul90": 7.025578579055453,
+      "ul90_mcse": 0.013713703390108344,
+      "batch_length": 1200,
+      "total_batches": 80,
+      "chain_ul90": [
+        7.031786830250022,
+        6.9625566330810145,
+        7.074310592349063,
+        7.032862206045661
+      ],
+      "signal_rhat": 1.0000921792133253,
+      "rhat": {
+        "theta_A": 1.0001396464129189,
+        "theta_B": 1.0009795285556962,
+        "theta_C": 1.0008535855185055,
+        "theta_S": 1.0000921792133253,
+        "eps_A": 1.0000544267895075,
+        "eps_B": 1.000026516290274,
+        "eps_C": 1.0000500836485133,
+        "p_A_2035_2045": 0.9999775960320941,
+        "p_B_2035_2045": 1.0000099983789663,
+        "p_C_2035_2045": 1.000034539872431
+      },
+      "max_monitored_rhat": 1.0009795285556962,
+      "posterior_means": {
+        "theta_A": 1302.681484797623,
+        "theta_B": 816.8039589623176,
+        "theta_C": 912.0234049000538,
+        "theta_S": 3.647145553291433,
+        "eps_A": 0.559108799992322,
+        "eps_B": 0.062022220590746184,
+        "eps_C": 0.2105553695882957,
+        "p_A_2035_2045": 0.0007441512875305696,
+        "p_B_2035_2045": 0.0001270606609653213,
+        "p_C_2035_2045": 0.006747158064002314
+      },
+      "raw_signal_ul90": 7.025874016081015,
+      "elapsed_seconds": 146.25378475000616
+    },
+    "all_free": {
+      "marginal_mode": 2.171579170324978,
+      "median": 3.2301673565526823,
+      "equal_tail_68": [
+        1.2481224517410288,
+        6.134691327450516
+      ],
+      "ul90": 7.142818369555904,
+      "ul90_mcse": 0.014571217006093385,
+      "batch_length": 1200,
+      "total_batches": 80,
+      "chain_ul90": [
+        7.092277571153171,
+        7.209915997621135,
+        7.155090328890876,
+        7.113073769416712
+      ],
+      "signal_rhat": 1.0001495689626927,
+      "rhat": {
+        "theta_A": 1.0001474348177262,
+        "theta_B": 1.0023125837274518,
+        "theta_C": 1.002123859290823,
+        "theta_S": 1.0001495689626927,
+        "eps_A": 1.0000456908961244,
+        "eps_B": 1.0000065773140483,
+        "eps_C": 1.000165419531787,
+        "p_A_2035_2045": 0.9999980562932363,
+        "p_B_2035_2045": 1.0000237800710612,
+        "p_C_2035_2045": 1.0000425966504765,
+        "mu_keV": 1.0000815062456512,
+        "sigma_keV": 1.0000347373969662,
+        "eps_S": 1.0001333519019815
+      },
+      "max_monitored_rhat": 1.0023125837274518,
+      "posterior_means": {
+        "theta_A": 1303.1414120570626,
+        "theta_B": 813.9510113185872,
+        "theta_C": 914.561549659427,
+        "theta_S": 3.6906304360325928,
+        "eps_A": 0.559106250727474,
+        "eps_B": 0.062026375341796995,
+        "eps_C": 0.2104627551353379,
+        "p_A_2035_2045": 0.0007455947106595453,
+        "p_B_2035_2045": 0.00012721504078274087,
+        "p_C_2035_2045": 0.006739573457425388,
+        "mu_keV": 2039.0780268860574,
+        "sigma_keV": 2.9331319225714725,
+        "eps_S": 0.9100212301523949
+      },
+      "raw_signal_ul90": 7.117498518284942,
+      "elapsed_seconds": 164.77178179200564,
+      "signal_prior_proposal_MH_acceptance_by_chain": [
+        0.8320416666666667,
+        0.823875,
+        0.8280833333333333,
+        0.829625
+      ]
+    }
+  },
+  "fixed_ul90_check": {
+    "reference_laplace_grid": 6.849,
+    "difference": -0.01791905851145703,
+    "difference_in_mcse": -1.3935471039109486
+  },
+  "elapsed_seconds": 367.9869947499974
+}

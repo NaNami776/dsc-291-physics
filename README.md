@@ -9,6 +9,7 @@ UC San Diego, Fall 2026. Search for a planted neutrinoless double-beta decay (NL
 | Fitted NLDBD yield (MAP) | 2.02 (68% credible interval [1.16, 5.87]) |
 | 90% Bayesian credible upper limit | 6.85 |
 | 90% upper limit averaged over calibration uncertainties (signal shape, ε_S, resampled A/B/C templates; equal-weight mixture of posteriors) | 7.18 |
+| 90% upper limit from the joint posterior with free templates, acceptances and signal response | 7.14 ± 0.02 |
 | Frequentist cross-check (fixed templates, asymptotic, one-sided 90% CL profile-likelihood limit); local significance | 5.67; 1.1σ (1.2σ from toys) |
 | Experimental sensitivity (median background-only 90% UL) | 4.35, 68% band [3.07, 6.03] |
 | θ_A, θ_B, θ_C | 1301 ± 49, 817 ± 91, 912 ± 96 |
@@ -25,13 +26,14 @@ UC San Diego, Fall 2026. Search for a planted neutrinoless double-beta decay (NL
 | `systematics_marginalized.py` | Posterior and 90% UL of θ_NLDBD averaged over calibration uncertainties: signal shape, signal efficiency and A/B/C templates drawn from their measured uncertainties | §7 |
 | `frequentist_crosscheck.py` | Frequentist profile-likelihood cross-check: best fit, 68% interval, 90% CL limit, local significance, background-only expected limits, toy validation | §5–6 |
 | `cut_choice_toys.py` | Target-blind split-sample injection toys comparing score cuts and bin widths by bias and RMSE of the fitted yield | §7 |
+| `joint_template_posterior.py` | Joint posterior in which the Target data also update the A/B/C template shapes and acceptances (Dirichlet / Beta model, Gibbs sampler), with and without free signal μ, σ, ε_S | §7 |
 | `signal_width_check.py` | Signal width at 2039 keV from DEP–SEP and DEP–FEP interpolation, the primary fit with each width, and split-sample toys with mismatched widths | §4, §7 |
 | `make_slide_figures.py` | Primary-fit and validation figures (report Figs. 4–5) | §5 |
 | `classifier_energy_check.py` | Energy dependence of the score cut on the labelled midterm test set, and comparison of a re-run of the midterm notebook with the team prediction file | §2, §7 |
 | `results/steps1to5/` | Output of `steps1to5_and_checks.py` (`steps1to5.json`, Figs. 1–3) | §4, §7 |
 | `results/energy_check/` | Output of `classifier_energy_check.py` (`energy_check.json`, acceptance-versus-energy figure) | §7 |
 | `results/step6/` | Saved outputs of the Step 6–8 runs used in the report (`results.json`, `summary.md`, `inference_sync.json`, figures) | §5–7 |
-| `results/systematics/`, `results/frequentist/`, `results/cut_toys/`, `results/signal_width/` | Saved outputs of the four scripts above | — |
+| `results/systematics/`, `results/frequentist/`, `results/cut_toys/`, `results/signal_width/`, `results/joint/` | Saved outputs of the five scripts above | — |
 | `independent_check/` | Separate, from-scratch re-implementation of the primary fit (`verify_primary_fit.py`) and of Steps 1–8 (`final_analysis.py`) used as a cross-check | — |
 
 ## Data
@@ -91,6 +93,7 @@ Defaults match the report: cut 0.875, 5 keV bins over 0–3250 keV, pseudocount 
 | Robustness: σ, μ, ε_S, prior on B, ε_S × 0.910 energy trend | `steps1to5.json → syst` |
 | Calibration-averaged UL90 7.18 and its breakdown | `results/systematics/systematics_marginalized.json` |
 | Frequentist limit 5.67, 68% interval, significance, expected limits | `results/frequentist/frequentist_results.json` |
+| Joint-posterior UL90 7.03 (free templates) and 7.14 (all free) | `results/joint/joint_template_posterior.json` |
 | Split-sample toy comparison of cuts and bin widths | `results/cut_toys/cut_choice_toys.json` |
 | Signal width 2.07 keV (DEP–FEP), its fit (MAP 1.65, UL90 6.20) and the width-mismatch toys | `results/signal_width/signal_width.json` |
 | Retrained-CNN row of Table 4 (ε_S 91.1%, MAP 2.10, UL90 6.95) | `steps1to5.json → alt_pred.eps_refit` |
@@ -140,6 +143,18 @@ The limit is a one-sided p_μ = 0.10 inversion without the CLs correction. It is
 
 The saved `summary.md` reports goodness-of-fit p-values to three decimals (1/300 toys with fixed templates, 164/300 when the templates are resampled) and the 2030–2045 keV expectation for the primary `pass+N` fit.
 
+### Joint posterior with free templates
+
+`joint_template_posterior.py` is the joint counterpart of the calibration-averaged limit: the Target data are allowed to update the calibration. Each background template is a 650-bin shape with a Dirichlet(0.05) prior and the calibration histogram as multinomial data; each acceptance has a Beta(½, ½) prior and the calibration pass/fail counts as binomial data. A data-augmentation Gibbs sampler allocates the Target events to the four components and updates yields, shapes and acceptances in turn (4 chains, 2,000 warm-up and 24,000 kept sweeps each, seed 291, about 6 minutes).
+
+| Configuration | Marginal mode of θ_NLDBD | 68% interval | 90% UL (± MC error) |
+|---|---|---|---|
+| Templates and acceptances fixed (check of the primary fit) | 2.01 | [1.16, 5.86] | 6.83 ± 0.01 |
+| A/B/C templates and acceptances free | 2.15 | [1.23, 6.04] | 7.03 ± 0.01 |
+| Signal μ, σ and ε_S free as well | 2.17 | [1.25, 6.14] | 7.14 ± 0.02 |
+
+The fixed configuration reproduces the primary result (joint MAP 2.024; limit 6.83 against the Laplace-grid 6.85 and the Metropolis 6.86). The largest rank-normalised split R-hat over all monitored parameters is 1.002. The fully free limit of 7.14 agrees with the calibration-averaged 7.18 within the Monte Carlo error of the latter, so two different treatments of the calibration uncertainty give a limit of 7.1–7.2. The signal priors in the last row are independent Gaussians, μ = 2039.05 ± 0.33 keV and σ = 2.91 ± 0.31 keV, and ε_S = 0.9144 ± 0.0432 truncated to (0, 1].
+
 ### Split-sample toys for the cut and binning
 
 `cut_choice_toys.py` asks whether another score cut or bin width would recover an injected signal better, without reading the Target sample. Each toy splits A, B and C in half: one half builds the templates, acceptances and signal score response; the other half supplies a pseudo-Target with exactly N signal-like events (energies from the 2039 keV Gaussian, scores from the held-out 1592 keV peak). All variants fit the same pseudo-Target. 240 toys (seeds 1–4, 60 each):
@@ -178,7 +193,7 @@ python signal_width_check.py --pred final_project_predictions.npy --idx final_co
 | 2.07 keV (DEP–FEP) | 1.65 | 6.20 |
 | 1.88 keV (DEP and post-cut 2615 keV peak) | 1.56 | 6.06 |
 
-Split-sample toys (180 per cell, built from A, B and C only) with a true width of 2.0 keV: for 2, 5 and 10 injected events the 2.07 keV model has RMSE 1.69, 1.88 and 2.23 against 2.01, 2.21 and 2.57 for the 2.91 keV model (paired differences 4.6–5.2 standard errors), and a bias closer to zero (+0.25, +0.15, +0.11 against +0.60, +0.63, +0.78; the toys have an upward bias of their own because the templates use half of each sample). With a true width of 2.91 keV the narrower model underestimates the yield by a similar amount for 5 or more events. The primary analysis keeps the presentation value of 2.91 keV; 2.07 keV is listed as a variant.
+Split-sample toys (180 per cell, built from A, B and C only) with a true width of 2.0 keV: for 2, 5 and 10 injected events the 2.07 keV model has RMSE 1.69, 1.88 and 2.23 against 2.01, 2.21 and 2.57 for the 2.91 keV model (paired differences 4.6–5.2 standard errors), and a bias closer to zero (+0.25, +0.15, +0.11 against +0.60, +0.63, +0.78; the toys have an upward bias of their own because the templates use half of each sample). With a true width of 2.91 keV the narrower model underestimates the yield by a similar amount for 5 or more events. The Target data cannot choose between the widths: with a flat prior on σ between 1.88 and 2.91 keV the posterior weight of σ changes only from 0.096 at the narrow end to 0.126 at the wide end (nine grid points), the fitted yield moves smoothly from 1.56 to 2.02, and the width-marginalised result is a mode of 1.80 with a 90% limit of 6.48. The primary analysis keeps the presentation value of 2.91 keV; 2.07 keV is listed as a variant.
 
 ## Contributors
 

@@ -7,7 +7,8 @@ in the DEP and is absent for a 0vbb event, so the SEP may overstate the width at
 1. Width at 2039 keV from the saved peak fits (results/steps1to5/steps1to5.json), interpolating
    the variance between the DEP and either the SEP (primary) or the 2615 keV peak.
 2. Primary pass+N fit (MAP, Laplace-grid UL90) with each width.
-3. With --toys: split-sample injection toys (cut_choice_toys.py) with a true width of 2.0 or
+3. The same fit with a flat prior on the width between 1.88 and 2.91 keV (width marginalised).
+4. With --toys: split-sample injection toys (cut_choice_toys.py) with a true width of 2.0 or
    2.91 keV, fitted with model widths 2.91, 2.5, 2.07 and 1.9 keV. The Target sample is not used.
 
 Usage:
@@ -41,6 +42,25 @@ def fits(pred, idx):
         d = np.exp(logs - logs.max())
         out[f"{sig:.2f}"] = {"map": float(m[3]), "ul90": M.ul(d)}
         print(f"sigma {sig:.2f} keV: MAP {m[3]:.3f}, UL90 {M.ul(d):.3f}")
+    return out
+
+
+def marginalise(pred, idx, lo=1.88, hi=2.91, npts=9):
+    """Posterior of theta_NLDBD with a flat prior on the width between the two interpolation extremes."""
+    import systematics_marginalized as M
+    P = np.load(pred, allow_pickle=False); I = np.load(idx, allow_pickle=False)
+    coh = [P[:, I[k]] for k in "ABC"]
+    s, e = P[:, I["Target"]]; keep = s >= M.CUT
+    n = np.r_[np.histogram(e[keep], M.EDGES)[0], (~keep).sum()]
+    sig = np.linspace(lo, hi, npts); L, maps = [], []
+    for x in sig:
+        m, logs = M.posterior(M.design(coh, 2039.05, x, 0.9173), n); L.append(logs); maps.append(float(m[3]))
+    L = np.array(L); D = np.exp(L - L.max()); Z = np.trapezoid(D, M.GRID, axis=1)
+    joint = D.sum(0)            # flat prior on sigma: each width weighted by its marginal likelihood
+    out = {"sigma": sig.tolist(), "map": maps, "ul90": [M.ul(d) for d in D], "posterior_weight": (Z / Z.sum()).tolist(),
+           "marginal_mode": float(M.GRID[joint.argmax()]), "marginal_ul90": M.ul(joint)}
+    print(f"flat prior on sigma in [{lo}, {hi}] keV: mode {out['marginal_mode']:.2f}, UL90 {out['marginal_ul90']:.2f}; "
+          f"posterior weight of sigma {out['posterior_weight'][0]:.3f} (narrow) to {out['posterior_weight'][-1]:.3f} (wide)")
     return out
 
 
@@ -85,7 +105,8 @@ def main():
     peaks = json.load(open(os.path.join(HERE, "results", "steps1to5", "steps1to5.json")))["peaks"]
     widths = {"DEP-SEP (primary)": interpolate(peaks, peaks["B"]), "DEP-FEP": interpolate(peaks, peaks["C"])}
     print({k: round(v, 3) for k, v in widths.items()})
-    out = {"sigma_2039_keV": widths, "fits": fits(a.pred, a.idx), "toys": summarise_toys()}
+    out = {"sigma_2039_keV": widths, "fits": fits(a.pred, a.idx), "width_marginalised": marginalise(a.pred, a.idx),
+           "toys": summarise_toys()}
     os.makedirs(OUT, exist_ok=True)
     json.dump(out, open(os.path.join(OUT, "signal_width.json"), "w"), indent=1)
 
