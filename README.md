@@ -24,12 +24,13 @@ UC San Diego, Fall 2026. Search for a planted neutrinoless double-beta decay (NL
 | `sync_inference.py` | Steps 7–8: observed 90% UL, sensitivity from 300 background-only toys, binning / pseudocount / cut robustness variants, Fig. 6 | §6, §7 |
 | `systematics_marginalized.py` | Posterior and 90% UL of θ_NLDBD averaged over calibration uncertainties: signal shape, signal efficiency and A/B/C templates drawn from their measured uncertainties | §7 |
 | `frequentist_crosscheck.py` | Frequentist profile-likelihood cross-check: best fit, 68% interval, 90% CL limit, local significance, background-only expected limits, toy validation | §5–6 |
+| `cut_choice_toys.py` | Target-blind split-sample injection toys comparing score cuts and bin widths by bias and RMSE of the fitted yield | §7 |
 | `make_slide_figures.py` | Primary-fit and validation figures (report Figs. 4–5) | §5 |
 | `classifier_energy_check.py` | Energy dependence of the score cut on the labelled midterm test set, and comparison of a re-run of the midterm notebook with the team prediction file | §2, §7 |
 | `results/steps1to5/` | Output of `steps1to5_and_checks.py` (`steps1to5.json`, Figs. 1–3) | §4, §7 |
 | `results/energy_check/` | Output of `classifier_energy_check.py` (`energy_check.json`, acceptance-versus-energy figure) | §7 |
 | `results/step6/` | Saved outputs of the Step 6–8 runs used in the report (`results.json`, `summary.md`, `inference_sync.json`, figures) | §5–7 |
-| `results/systematics/`, `results/frequentist/` | Saved outputs of the two scripts above | — |
+| `results/systematics/`, `results/frequentist/`, `results/cut_toys/` | Saved outputs of the three scripts above | — |
 | `independent_check/` | Separate, from-scratch re-implementation of the primary fit (`verify_primary_fit.py`) and of Steps 1–8 (`final_analysis.py`) used as a cross-check | — |
 
 ## Data
@@ -89,6 +90,7 @@ Defaults match the report: cut 0.875, 5 keV bins over 0–3250 keV, pseudocount 
 | Robustness: σ, μ, ε_S, prior on B, ε_S × 0.910 energy trend | `steps1to5.json → syst` |
 | Calibration-averaged UL90 7.18 and its breakdown | `results/systematics/systematics_marginalized.json` |
 | Frequentist limit 5.67, 68% interval, significance, expected limits | `results/frequentist/frequentist_results.json` |
+| Split-sample toy comparison of cuts and bin widths | `results/cut_toys/cut_choice_toys.json` |
 | Retrained-CNN row of Table 4 (ε_S 91.1%, MAP 2.10, UL90 6.95) | `steps1to5.json → alt_pred.eps_refit` |
 | Acceptance versus energy on the labelled test set (slope −0.93 ± 0.24 per MeV, ratio 0.910 ± 0.023, ±50 keV windows 53/59 and 29/33) | `results/energy_check/energy_check.json` |
 
@@ -135,6 +137,29 @@ The saved file was produced one row at a time, `--group "<row>" --out <separate 
 The limit is a one-sided p_μ = 0.10 inversion without the CLs correction. It is not directly comparable with the Bayesian numbers: the Bayesian limit is a posterior quantile under a flat non-negative prior, and the two sets of toys are generated differently (the frequentist toys redraw the auxiliary A and B measurements, the Bayesian sensitivity toys keep the priors fixed). The expected limit of 2.18 should therefore not be read against the Bayesian sensitivity of 4.35. The profile limit agrees with the `90% UL (profile)` column of `results/step6/summary.md` (5.665 against 5.665 from the Step 6 grid).
 
 The saved `summary.md` reports goodness-of-fit p-values to three decimals (1/300 toys with fixed templates, 164/300 when the templates are resampled) and the 2030–2045 keV expectation for the primary `pass+N` fit.
+
+### Split-sample toys for the cut and binning
+
+`cut_choice_toys.py` asks whether another score cut or bin width would recover an injected signal better, without reading the Target sample. Each toy splits A, B and C in half: one half builds the templates, acceptances and signal score response; the other half supplies a pseudo-Target with exactly N signal-like events (energies from the 2039 keV Gaussian, scores from the held-out 1592 keV peak). All variants fit the same pseudo-Target. 240 toys (seeds 1–4, 60 each):
+
+```bash
+python cut_choice_toys.py 60 2.91 1 final_project_predictions.npy final_cohort_indices.npz   # repeat for seeds 2, 3, 4
+```
+
+RMSE of the fitted θ_NLDBD (bias in parentheses):
+
+| Variant | N = 0 | N = 2 | N = 5 | N = 10 | N = 20 |
+|---|---|---|---|---|---|
+| Primary: cut 0.875, 5 keV | 1.81 (+0.96) | 2.14 (+0.40) | 2.35 (+0.32) | 2.79 (+0.18) | 3.16 (−0.36) |
+| 2 keV bins | 2.16 (+1.41) | 2.30 (+0.87) | 2.43 (+0.77) | 2.71 (+0.56) | 3.12 (+0.00) |
+| 3 keV bins | 2.08 (+1.24) | 2.31 (+0.74) | 2.52 (+0.64) | 2.78 (+0.46) | 3.22 (−0.09) |
+| Cut 0.50 | 1.72 (+0.94) | 2.03 (+0.45) | 2.18 (+0.39) | 2.37 (+0.31) | 2.54 (+0.25) |
+| Cut 0.70 | 1.73 (+0.95) | 2.03 (+0.45) | 2.19 (+0.36) | 2.44 (+0.29) | 2.59 (+0.15) |
+| Cut 0.80 | 1.74 (+0.93) | 2.07 (+0.40) | 2.25 (+0.38) | 2.59 (+0.27) | 2.88 (+0.07) |
+| Cut 0.90 | 1.93 (+1.03) | 2.20 (+0.48) | 2.58 (+0.36) | 3.06 (+0.27) | 3.90 (−0.39) |
+| Two score bins (0.50–0.875, ≥ 0.875) | 1.92 (+1.16) | 2.11 (+0.70) | 2.28 (+0.53) | 2.48 (+0.38) | 2.65 (+0.19) |
+
+Finer bins do not help with templates of this size, and a tighter cut is worse. A looser cut (0.50–0.80) gives a 5% lower RMSE at N = 2 and about 15% lower at N = 10; the paired differences from the primary are 2–4 standard errors. The toys are harder than the real fit because the templates use half of each sample, and they assume the signal has the score response of the 1592 keV peak, which the energy-trend check in §7 does not guarantee at 2039 keV. The primary analysis keeps the 0.875 cut, which was fixed by the ≥ 90% DEP-efficiency rule before the fit; the result at cut 0.80 is listed with the robustness variants (`inference_sync.json`).
 
 ## Contributors
 
