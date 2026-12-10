@@ -25,12 +25,13 @@ UC San Diego, Fall 2026. Search for a planted neutrinoless double-beta decay (NL
 | `systematics_marginalized.py` | Posterior and 90% UL of θ_NLDBD averaged over calibration uncertainties: signal shape, signal efficiency and A/B/C templates drawn from their measured uncertainties | §7 |
 | `frequentist_crosscheck.py` | Frequentist profile-likelihood cross-check: best fit, 68% interval, 90% CL limit, local significance, background-only expected limits, toy validation | §5–6 |
 | `cut_choice_toys.py` | Target-blind split-sample injection toys comparing score cuts and bin widths by bias and RMSE of the fitted yield | §7 |
+| `signal_width_check.py` | Signal width at 2039 keV from DEP–SEP and DEP–FEP interpolation, the primary fit with each width, and split-sample toys with mismatched widths | §4, §7 |
 | `make_slide_figures.py` | Primary-fit and validation figures (report Figs. 4–5) | §5 |
 | `classifier_energy_check.py` | Energy dependence of the score cut on the labelled midterm test set, and comparison of a re-run of the midterm notebook with the team prediction file | §2, §7 |
 | `results/steps1to5/` | Output of `steps1to5_and_checks.py` (`steps1to5.json`, Figs. 1–3) | §4, §7 |
 | `results/energy_check/` | Output of `classifier_energy_check.py` (`energy_check.json`, acceptance-versus-energy figure) | §7 |
 | `results/step6/` | Saved outputs of the Step 6–8 runs used in the report (`results.json`, `summary.md`, `inference_sync.json`, figures) | §5–7 |
-| `results/systematics/`, `results/frequentist/`, `results/cut_toys/` | Saved outputs of the three scripts above | — |
+| `results/systematics/`, `results/frequentist/`, `results/cut_toys/`, `results/signal_width/` | Saved outputs of the four scripts above | — |
 | `independent_check/` | Separate, from-scratch re-implementation of the primary fit (`verify_primary_fit.py`) and of Steps 1–8 (`final_analysis.py`) used as a cross-check | — |
 
 ## Data
@@ -91,6 +92,7 @@ Defaults match the report: cut 0.875, 5 keV bins over 0–3250 keV, pseudocount 
 | Calibration-averaged UL90 7.18 and its breakdown | `results/systematics/systematics_marginalized.json` |
 | Frequentist limit 5.67, 68% interval, significance, expected limits | `results/frequentist/frequentist_results.json` |
 | Split-sample toy comparison of cuts and bin widths | `results/cut_toys/cut_choice_toys.json` |
+| Signal width 2.07 keV (DEP–FEP), its fit (MAP 1.65, UL90 6.20) and the width-mismatch toys | `results/signal_width/signal_width.json` |
 | Retrained-CNN row of Table 4 (ε_S 91.1%, MAP 2.10, UL90 6.95) | `steps1to5.json → alt_pred.eps_refit` |
 | Acceptance versus energy on the labelled test set (slope −0.93 ± 0.24 per MeV, ratio 0.910 ± 0.023, ±50 keV windows 53/59 and 29/33) | `results/energy_check/energy_check.json` |
 
@@ -160,6 +162,23 @@ RMSE of the fitted θ_NLDBD (bias in parentheses):
 | Two score bins (0.50–0.875, ≥ 0.875) | 1.92 (+1.16) | 2.11 (+0.70) | 2.28 (+0.53) | 2.48 (+0.38) | 2.65 (+0.19) |
 
 Finer bins do not help with templates of this size, and a tighter cut is worse. A looser cut (0.50–0.80) gives a 5% lower RMSE at N = 2 and about 15% lower at N = 10; the paired differences from the primary are 2–4 standard errors. The toys are harder than the real fit because the templates use half of each sample, and they assume the signal has the score response of the 1592 keV peak, which the energy-trend check in §7 does not guarantee at 2039 keV. The primary analysis keeps the 0.875 cut, which was fixed by the ≥ 90% DEP-efficiency rule before the fit; the result at cut 0.80 is listed with the robustness variants (`inference_sync.json`).
+
+### Signal width
+
+The primary width, σ = 2.91 keV, interpolates the variance between the 1592 keV DEP and the 2103 keV SEP. The SEP (σ = 3.06 keV) is wider than the higher-energy 2615 keV peak (σ = 2.64 keV). Part of this is the Doppler broadening of the escaping annihilation photon, which cancels in the DEP and is absent for a 0νββ event, so the SEP may overstate the width at 2039 keV. Interpolating between the DEP and the 2615 keV peak instead gives σ = 2.07 keV.
+
+```bash
+python signal_width_check.py --pred final_project_predictions.npy --idx final_cohort_indices.npz
+python signal_width_check.py --pred final_project_predictions.npy --idx final_cohort_indices.npz --toys 60 --true-sigma 2.0 --seed 1   # seeds 1-3, true widths 2.0 and 2.91
+```
+
+| Width at 2039 keV | MAP θ_NLDBD | 90% UL |
+|---|---|---|
+| 2.91 keV (DEP–SEP, primary) | 2.02 | 6.85 |
+| 2.07 keV (DEP–FEP) | 1.65 | 6.20 |
+| 1.88 keV (DEP and post-cut 2615 keV peak) | 1.56 | 6.06 |
+
+Split-sample toys (180 per cell, built from A, B and C only) with a true width of 2.0 keV: for 2, 5 and 10 injected events the 2.07 keV model has RMSE 1.69, 1.88 and 2.23 against 2.01, 2.21 and 2.57 for the 2.91 keV model (paired differences 4.6–5.2 standard errors), and a bias closer to zero (+0.25, +0.15, +0.11 against +0.60, +0.63, +0.78; the toys have an upward bias of their own because the templates use half of each sample). With a true width of 2.91 keV the narrower model underestimates the yield by a similar amount for 5 or more events. The primary analysis keeps the presentation value of 2.91 keV; 2.07 keV is listed as a variant.
 
 ## Contributors
 
