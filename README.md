@@ -26,6 +26,7 @@ UC San Diego, Fall 2026. Search for a planted neutrinoless double-beta decay (NL
 | `results/energy_check/` | Output of `classifier_energy_check.py` (`energy_check.json`, acceptance-versus-energy figure) | §7 |
 | `results/step6/` | Saved outputs of the Step 6–8 runs used in the report (`results.json`, `summary.md`, `inference_sync.json`, figures) | §5–7 |
 | `independent_check/` | Separate, from-scratch re-implementation of the primary fit (`verify_primary_fit.py`) and of Steps 1–8 (`final_analysis.py`) used as a cross-check | — |
+| `extra_checks/` | Two additional checks of the primary `pass+N` result: a systematics-marginalised Bayesian limit (`systematics_marginalized.py`) and a frequentist profile-likelihood cross-check (`frequentist_crosscheck.py`), with their saved outputs | — |
 
 ## Data
 
@@ -90,6 +91,39 @@ Defaults match the report: cut 0.875, 5 keV bins over 0–3250 keV, pseudocount 
 ### Independent cross-check
 
 `independent_check/` re-implements the analysis from the report's description without reusing the code above. It reproduces the primary fit (θ = 1301.06 / 817.14 / 911.62 / 2.024, UL90 = 6.849, deviance 605.36). Its own toy-based numbers (e.g. sensitivity median 4.29) differ slightly from the main scripts because it uses different random draws and fewer toy variants; the reported values are those from the main scripts above.
+
+### Additional checks
+
+`extra_checks/` holds two checks that are not part of the reported primary numbers. Both reproduce the primary fit (MAP 2.024, UL90 6.849) before doing anything else.
+
+```bash
+python extra_checks/systematics_marginalized.py --pred final_project_predictions.npy --idx final_cohort_indices.npz --out extra_checks/systematics_marginalized.json
+python extra_checks/frequentist_crosscheck.py
+```
+
+**Systematics-marginalised limit.** The primary fit holds the signal shape, the signal efficiency and the A/B/C templates fixed, and Table 4 varies them one at a time. Here they are drawn from their measured uncertainties (peak-fit errors propagated to 2039 keV, ε_S = 0.9144 ± 0.0432, bootstrap resampling of the A/B/C cohorts), the `pass+N` posterior of θ_NLDBD is recomputed for each draw, and the posteriors are averaged (150 draws per row; the saved file was produced one row at a time with `--group`).
+
+| Varied | 90% UL after marginalising | Spread of the MAP over draws |
+|---|---|---|
+| Nothing (primary) | 6.85 | — |
+| Signal shape (μ, σ) | 6.83 | 2.00 ± 0.20 |
+| Signal efficiency | 6.88 | 2.03 ± 0.09 |
+| A/B/C templates and acceptances | 7.15 | 2.28 ± 0.59 |
+| All together | 7.18 | 2.20 ± 0.72 |
+
+The finite size of the calibration samples is the dominant systematic: it moves the fitted yield by about ±0.6 events, compared with a posterior width of about 2.4 events, and raises the limit by about 5%. With 150 draws the marginalised limits carry a Monte Carlo error of roughly 0.06. A full run takes about two hours single-threaded (about 11 s per draw); `--group` runs one row so the four rows can run in parallel.
+
+**Frequentist cross-check.** Profile likelihood ratio for the same binned `pass+N` model, with the priors on θ_A and θ_B treated as auxiliary measurements (seed 2912039, 4000 toys).
+
+| Quantity | Value |
+|---|---|
+| Best fit θ_NLDBD, 68% profile interval | 2.02, [0.19, 4.72] |
+| One-sided 90% CL upper limit (asymptotic) | 5.67 |
+| Toy tail probability at that limit (nominal 0.10) | 0.109 ± 0.005 |
+| Local significance of θ_NLDBD > 0 | Z = 1.13 asymptotic, 1.23 from toys (p = 0.109) |
+| Background-only expected 90% CL limit | 2.18, 68% band [0.58, 4.48] |
+
+The frequentist limit is lower than the Bayesian 6.85 because the flat non-negative prior makes the credible limit more conservative near the physical boundary; the limit is not CLs-corrected, which is why the expected limit under background only is well below the Bayesian sensitivity of 4.35. The frequentist best fit and profile limit agree with the `90% UL (profile)` column of `results/step6/summary.md` (5.66).
 
 ## Contributors
 

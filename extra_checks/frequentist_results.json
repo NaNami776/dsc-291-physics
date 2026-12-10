@@ -1,0 +1,120 @@
+{
+  "model": {
+    "parameters": [
+      "A",
+      "B",
+      "C",
+      "signal"
+    ],
+    "unit": "pre-cut expected events",
+    "cut_inclusive": 0.875,
+    "pass_energy_range_keV": [
+      0,
+      3250
+    ],
+    "bin_width_keV": 5,
+    "pseudocount_per_template_bin": 0.05,
+    "signal_gaussian_keV": [
+      2039.05,
+      2.91
+    ],
+    "efficiencies": [
+      0.55925,
+      0.06174999999999997,
+      0.21019999999999994,
+      0.9173
+    ],
+    "target_pass": 972,
+    "target_rejected": 2054,
+    "auxiliary_observations_AB": [
+      1350.0,
+      770.0
+    ],
+    "auxiliary_sd_AB": [
+      100.0,
+      270.0
+    ]
+  },
+  "inference": {
+    "interval68": "two-sided bounded profile LR, chi2(1) 0.68 quantile",
+    "threshold68": 0.988946481478023,
+    "upper90": "one-sided bounded tilde q_mu, plug-in background Asimov Wald tails, p_mu=0.10 (no CLs)",
+    "z90_squared": 1.642374415149816,
+    "q0": "local discovery test at fixed energy, half-chi-square(1) tail",
+    "toys": "independent Poisson categories and independent Gaussian auxiliary observations; fixed nuisance truths, templates and efficiencies",
+    "seed": 2912039,
+    "rng": "NumPy PCG64, SeedSequence children 0 (null), 1 (upper)"
+  },
+  "observed": {
+    "mle": {
+      "A": 1301.0552563156514,
+      "B": 817.1419555725047,
+      "C": 911.6182790778702,
+      "signal": 2.024072490697085
+    },
+    "signal_interval68": [
+      0.18818832978709704,
+      4.724121457802166
+    ],
+    "upper90": 5.665317014614942,
+    "q_at_upper90": 1.642374416105652,
+    "q0": 1.2875426732712458,
+    "local_z_asym": 1.1346993757252384,
+    "local_p_asym": 0.1282506494914058,
+    "local_p_toy": {
+      "hits": 435,
+      "trials": 4000,
+      "fraction": 0.10875,
+      "mc_se": 0.0049224850812369155,
+      "wilson95": [
+        0.09947481466437638,
+        0.11877594970981503
+      ],
+      "z": 1.2332030975855144
+    }
+  },
+  "upper_endpoint_check": {
+    "generating_parameters": [
+      1301.5005756390576,
+      823.6778530105062,
+      902.993616074029,
+      5.665317014614942
+    ],
+    "toy_tail_at_observed_q": {
+      "hits": 435,
+      "trials": 4000,
+      "fraction": 0.10875,
+      "mc_se": 0.0049224850812369155,
+      "wilson95": [
+        0.09947481466437638,
+        0.11877594970981503
+      ]
+    },
+    "toy_rejection_at_nominal_10pct": {
+      "hits": 435,
+      "trials": 4000,
+      "fraction": 0.10875,
+      "mc_se": 0.0049224850812369155,
+      "wilson95": [
+        0.09947481466437638,
+        0.11877594970981503
+      ]
+    }
+  },
+  "background_only": {
+    "generating_parameters": [
+      1300.8743474695866,
+      807.8778095517594,
+      923.2187112068752,
+      0.0
+    ],
+    "expected_limit_trials": 2000,
+    "upper90_q16_median_q84": [
+      0.5792282892286457,
+      2.183265126519503,
+      4.47788164838949
+    ],
+    "zero_limits": 0
+  },
+  "runtime_seconds": 54.678
+}
