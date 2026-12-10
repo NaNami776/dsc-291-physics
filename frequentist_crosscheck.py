@@ -5,7 +5,7 @@ one-sided 90% CL upper limit (asymptotic, checked with toys), local discovery
 significance, and background-only expected limits. The Gaussian priors on A and B
 are treated as auxiliary measurements.
 
-Run from anywhere: python extra_checks/frequentist_crosscheck.py
+Run from anywhere: python frequentist_crosscheck.py
 The two course arrays are read from the repository directory. All signal and
 background parameters are pre-cut means.
 """
@@ -22,7 +22,7 @@ from scipy.stats import binomtest, chi2, norm
 
 
 HERE = Path(__file__).resolve().parent
-DATA = HERE.parent
+DATA = HERE
 NAMES = ("A", "B", "C", "signal")
 AUX = np.array([1350., 770.])
 SD = np.array([100., 270.])
@@ -255,7 +255,8 @@ def main():
     result = calculate(args)
     result["runtime_seconds"] = round(perf_counter() - started, 3)
     payload = json.dumps(result, indent=2, allow_nan=False) + "\n"
-    output = HERE / "frequentist_results.json"
+    output = HERE / "results" / "frequentist" / "frequentist_results.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(payload, encoding="utf-8")
     o = result["observed"]
     print("Quantity                       Result (pre-cut events for yields)")

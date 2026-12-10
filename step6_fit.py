@@ -581,10 +581,10 @@ def write_summary(out, results, diag, inj, path):
         g, gt = d["gof"], d["gof_template_noise"]
         L.append(f"| {k} | {d['expected_fail_total']:.0f} (obs {c['target_fail']}) | {d['fail_pull']:+.2f} | "
                  f"{d['prior_pull_A']:+.2f} | {d['prior_pull_B']:+.2f} | {g['deviance']:.0f} / {g['ndof']} | "
-                 f"{g['toy_mean']:.0f} ± {g['toy_sd']:.0f} | {g['p_value']:.2f} | {gt['toy_mean']:.0f} ± {gt['toy_sd']:.0f} | "
-                 f"{gt['p_value']:.2f} | {f['Z_local']:.2f} |")
-    d = diag["pass+fail"]
-    L.append(f"\nSignal window {d['window_keV'][0]:.0f}–{d['window_keV'][1]:.0f} keV (pass): observed "
+                 f"{g['toy_mean']:.0f} ± {g['toy_sd']:.0f} | {g['p_value']:.3f} | {gt['toy_mean']:.0f} ± {gt['toy_sd']:.0f} | "
+                 f"{gt['p_value']:.3f} | {f['Z_local']:.2f} |")
+    d = diag["pass+N"]
+    L.append(f"\nSignal window {d['window_keV'][0]:.0f}–{d['window_keV'][1]:.0f} keV (pass, primary pass+N fit): observed "
              f"{d['window_observed']}, expected " + ", ".join(f"{k} {v:.2f}" for k, v in d["window_expected"].items()) + "\n")
     L.append("## Correlation matrix (pass+fail, MCMC)\n")
     cm = results["pass+fail"]["mcmc"]["corr"]

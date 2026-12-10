@@ -67,7 +67,7 @@ def ul(density, q=0.9):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pred", default="final_project_predictions.npy"); ap.add_argument("--idx", default="final_cohort_indices.npz")
-    ap.add_argument("--draws", type=int, default=150); ap.add_argument("--out", default="systematics_marginalized.json")
+    ap.add_argument("--draws", type=int, default=150); ap.add_argument("--out", default="results/systematics/systematics_marginalized.json")
     ap.add_argument("--group", default=None, help="run one group only (signal shape / signal efficiency / templates / all)")
     a = ap.parse_args()
     P = np.load(a.pred, allow_pickle=False); I = np.load(a.idx, allow_pickle=False)

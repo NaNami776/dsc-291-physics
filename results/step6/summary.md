@@ -14,11 +14,11 @@ Cut acceptance (whole sample): A 0.5593 (6711), B 0.0617 (741), C 0.2102 (1051),
 
 | Model | expected fail | pull of fail count | prior pull A | prior pull B | deviance / ndof | toy deviance (Poisson only) | GOF p | toy deviance (+ template noise) | GOF p | local Z (S>0) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| pass | 2210 (obs 2054) | -3.32 | -0.62 | +0.74 | 604 / 646 | 542 ± 27 | 0.00 | 609 ± 35 | 0.54 | 1.12 |
-| pass+N | 2060 (obs 2054) | -0.14 | -0.49 | +0.17 | 605 / 647 | 538 ± 27 | 0.00 | 610 ± 34 | 0.55 | 1.13 |
-| pass+fail | 2076 (obs 2054) | -0.49 | -0.59 | +0.49 | 1337 / 1296 | 1131 ± 42 | 0.00 | 1275 ± 50 | 0.10 | 1.37 |
+| pass | 2210 (obs 2054) | -3.32 | -0.62 | +0.74 | 604 / 646 | 542 ± 27 | 0.003 | 609 ± 35 | 0.543 | 1.12 |
+| pass+N | 2060 (obs 2054) | -0.14 | -0.49 | +0.17 | 605 / 647 | 538 ± 27 | 0.003 | 610 ± 34 | 0.547 | 1.13 |
+| pass+fail | 2076 (obs 2054) | -0.49 | -0.59 | +0.49 | 1337 / 1296 | 1131 ± 42 | 0.000 | 1275 ± 50 | 0.103 | 1.37 |
 
-Signal window 2030–2045 keV (pass): observed 5, expected A 0.98, B 0.08, C 1.64, S 2.33
+Signal window 2030–2045 keV (pass, primary pass+N fit): observed 5, expected A 0.99, B 0.08, C 1.80, S 1.82
 
 ## Correlation matrix (pass+fail, MCMC)
 
