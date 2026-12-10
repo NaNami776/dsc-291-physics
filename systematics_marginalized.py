@@ -1,9 +1,12 @@
-"""Systematics-marginalised posterior for theta_NLDBD (pre-cut events).
+"""Calibration-averaged posterior for theta_NLDBD (pre-cut events).
 
 The primary fit holds the signal shape, the signal efficiency and the A/B/C templates fixed.
 Here each of those is drawn from its measured uncertainty, the primary pass+N posterior of
 theta_NLDBD is recomputed for every draw (nuisance yields A, B, C marginalised by the same
-Laplace grid as the primary analysis), and the posteriors are averaged.
+Laplace grid as the primary analysis), and the normalised posteriors are averaged with
+equal weights. The result is a mixture of conditional posteriors over a fixed calibration
+distribution, not a joint posterior: the Target data do not update the calibration.
+With --group, give each group its own --out; the default output file is overwritten.
 
 Draws (seed [291, group flags]):
   mu_S, sigma_S : peak-fit errors of the 1592 and 2103 keV peaks propagated through the
@@ -79,7 +82,7 @@ def main():
     nominal = np.exp(nominal_logs - nominal_logs.max())
     groups = {"signal shape": (1, 0, 0), "signal efficiency": (0, 1, 0), "templates": (0, 0, 1), "all": (1, 1, 1)}
     if a.group: groups = {a.group: groups[a.group]}
-    out = {"nominal": {"map": float(nominal_map[3]), "ul90": ul(nominal)}, "inputs": {"mu": mu0, "sigma": sig0, "eps": EPS, "eps_err": EPS_ERR, "draws": a.draws}}
+    out = {"nominal": {"map": float(nominal_map[3]), "ul90": ul(nominal)}, "inputs": {"mu": mu0, "sigma": sig0, "eps": EPS, "eps_err": EPS_ERR, "draws": a.draws, "seed": "[291, shape, efficiency, templates] per group"}}
     print(f"nominal: MAP {nominal_map[3]:.3f}, UL90 {ul(nominal):.3f}   (interpolated mu {mu0:.2f}, sigma {sig0:.2f})")
     for name, (do_shape, do_eps, do_tmpl) in groups.items():
         rng = np.random.default_rng([291, do_shape, do_eps, do_tmpl])
